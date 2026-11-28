@@ -19,10 +19,12 @@
                                └──────────────────────────┘
 ```
 
-1. `poller` 后台任务按 `fetch_interval` 拉一次快照（`urllib` + 3 秒超时，跑在线程里避免阻塞事件循环）。
-2. 快照更新 `_snapshot`、`_last_contact`、`_seen`（进程出现次数，供页面勾选）。
-3. `_update_state` 把快照化成「当前状态 + 起点」（见 §3）。
-4. 对话触发 `on_llm_request` → 先判白名单 → `compose(consume=True)` → 有内容就拼到 `req.system_prompt`。
+1. `poller` 后台任务按 `fetch_interval` 拉一次快照（`core.fetch.fetch_once`：`urllib` + 3 秒超时，跑在线程里避免阻塞事件循环）。
+2. 快照写入 `Runtime.state`：`snapshot`、`last_contact`、`seen`（进程出现次数，供页面勾选）。
+3. `MonitorState.update` 把快照化成「当前状态 + 起点」（见 §3）。
+4. 对话触发 `on_llm_request` → 先判白名单 → `core.compose.compose(consume=True)` → 有内容就拼到 `req.system_prompt`。
+
+代码分层是硬约束：`core/` **不 import astrbot**（CI 有守卫），所以 `tools/test_state_injection.py` 能在不装 AstrBot 的情况下跑真实逻辑；`main.py` 只做装配与生命周期。
 
 ## 3. 状态模型：为什么是"当前状态"而不是"事件"
 
@@ -86,11 +88,11 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 
 ## 9. 已知限制
 
-1. **单文件**：`main.py` 目前约 820 行，全部逻辑在一个类里。拆分受加载方式约束——AstrBot 以 `data.plugins.<目录>.main` 的包路径导入，同目录模块可用相对导入；但 `tools/` 下的离线测试是按文件路径加载 `main.py` 的（顶层模块），相对导入会失败，需要 `try/except` 双路径导入或调整测试的 `sys.path`。**不以行数为硬指标**，拆分随下次功能改动分批做，见 §11。
-2. **没有持久化**：`_seen`、起点、`_last_inject_at` 都在内存里，重启即清空，重启后必然重新注入一次。
-3. **单采集端**：只支持一个 `game_pc_url`，多机需要改造成列表。
-4. **注入条数上限 3**：再多会挤占上下文，且信息价值递减。
-5. **时区**：起点用本机 `time.localtime` 展示，跨时区部署会显示错时间。
+1. **没有持久化**：`seen`、起点、`last_inject_at` 都在内存里，重启即清空，重启后必然重新注入一次。
+2. **单采集端**：只支持一个 `game_pc_url`，多机需要改造成列表。
+3. **注入条数上限 3**：再多会挤占上下文，且信息价值递减。
+4. **时区**：起点用本机 `time.localtime` 展示，跨时区部署会显示错时间。
+5. **`main.py` 的薄封装是兼容层**：`_hhmm`、`_app_name`、`_refresh_min` 等旧方法名保留下来给离线测试和外部脚本用，实现都在 `core/`。新增逻辑不要往这层加。
 
 ## 10. 扩展点
 
@@ -108,6 +110,7 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 | 2026-10-14 | 4.0.2 | 状态机加"起点"与失联时间戳 | 注入要能说"自 HH:MM 起"，失联文案要说"5 分钟前关机" | `main.py` |
 | 2026-11-28 | 4.1.1 | 新增 `docs/`（DESIGN、api）；4 处裸 `except` 改日志；CI 增版本一致性；Release 附单文件 exe | 贡献者无从了解设计；异常静默吞掉难排障；用户装采集端要装 SDK | `docs/DESIGN.md`、`docs/api.md`、`main.py`、`.github/workflows/check.yml`、`README.md` |
 | 待办 | — | `core/` 拆分（`fetch`/`state`/`compose`/`whitelist`/`text`） | 现在 819 行单类，按职责分块更规整；**不以行数为硬指标**，随下次功能改动顺带迁，一次迁一个模块 | `main.py` → `core/*`、`tools/test_logic.py`（导入方式） |
+| 2026-11-28 | 4.2.0 | 落地 `core/` 分层：`constants`/`text`/`state`/`runtime`/`fetch`/`whitelist`/`compose`/`overview`/`diagnostics`；`main.py` 降为装配层（约 290 行）；`core` 禁止 import astrbot（CI 守卫） | 单类 819 行改一处要通读；判断逻辑与框架耦合导致只能靠假桩测试 | `main.py`、`core/*`（新增）、`tools/test_logic.py`（改按包导入）、`tools/test_state_injection.py`（状态属性改 `p.state.*`）、`.github/workflows/check.yml`、`README.md`、`docs/DESIGN.md` |
 
 ## 12. 仓库工程面待办
 
@@ -115,8 +118,8 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 
 | 项 | 现状 | 影响 | 计划 |
 | --- | --- | --- | --- |
-| 线上运行版本落后 | 线上跑 4.1.0，仓库 4.1.2（缺页面提示条与文档） | 线上页面不会提示白名单为空 | 下次重启 AstrBot 时替换，不单独为它重启 |
-| `main.py` 单文件 | 约 820 行、37 个方法 | 维护成本，改一处要通读 | 见 §11 待办，随功能改动分批迁 `core/` |
+| 线上运行版本落后 | 线上跑 4.1.0，仓库 4.2.0（缺页面提示条、文档与 `core/` 分层） | 线上页面不会提示白名单为空 | 下次重启 AstrBot 时替换，不单独为它重启 |
+| `main.py` 单文件 | ~~约 820 行、37 个方法~~ 4.2.0 已拆为装配层 + `core/`（约 290 行） | — | 已完成 |
 | 页面无截图 | 页面随 AstrBot 改版会变样 | 文档缺图 | 不放图（过期比没有更糟），README 给入口路径 |
 | 采集端 exe 体积 | 单文件自带运行时 132 MB | 下载慢 | 保留；README 同时给框架依赖的编译命令（约 25 MB，需装 .NET 9 运行时） |
 | 默认 `whitelist` 为空 | 安装后默认"谁都能拿到状态" | 新用户可能没意识到 | 4.1.2 页面顶部提示条；README「隐私」写明 |

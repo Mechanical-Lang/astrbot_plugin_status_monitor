@@ -2,6 +2,14 @@
 
 格式：`## [版本] - YYYY-MM-DD`，只记对外可见的行为变化。
 
+## [4.2.0] - 2026-11-28
+
+- 结构重构：`main.py` 从 819 行单类改为**装配层**，业务逻辑拆进 `core/`（`constants`/`text`/`state`/`runtime`/`fetch`/`whitelist`/`compose`/`overview`/`diagnostics`）。
+- `core/` 不依赖 AstrBot，离线测试直接跑真实状态机、组装与白名单逻辑（CI 增加分层守卫，`core/` 出现 `import astrbot` 即失败）。
+- 行为与 4.1.2 一致：注入文案、起点、心跳、跳过名单、白名单判定顺序全部未改，属纯结构升级，可平滑替换。
+- 离线测试改为**按包导入**插件（与 AstrBot 线上加载方式一致），`tools/test_logic.py` 的逻辑预览与 `tools/test_state_injection.py` 的 18 项断言均通过。
+- CI 版本一致性校验改读 `core/constants.py`。
+
 ## [4.1.2] - 2026-11-28
 
 - 页面在白名单为空时顶部显示提示条：说明「任何会话都能拿到状态」，并给出填写方法（QQ 号或 `/sid` 的 UMO）。填了名单后提示条自动消失。

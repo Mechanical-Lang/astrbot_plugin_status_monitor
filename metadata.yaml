@@ -1,7 +1,7 @@
 name: "astrbot_plugin_status_monitor"
 display_name: "状态监控 Status Monitor"
 author: "Mechanical_Lang"
-version: "4.1.2"
+version: "4.2.0"
 desc: "从另一台电脑获取事实状态（前台窗口/全屏/媒体播放/开关机）并注入对话上下文；支持聊天侧白名单；带 WebUI 页面可实时查看并勾选要跳过的窗口。"
 repo: "https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor"
 astrbot_version: ">=4.5.0"

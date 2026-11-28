@@ -13,9 +13,29 @@
 
 | 部分 | 位置 | 说明 |
 | --- | --- | --- |
-| 插件 | 仓库根 | 装进 AstrBot 的插件本体（`main.py` 等） |
+| 插件 | 仓库根 + `core/` | 装进 AstrBot 的插件本体。`main.py` 只做装配（注册、轮询、注入挂钩），判断逻辑全在 `core/` |
 | 采集端 | `tools/StatusSender/` | Windows 桌面小程序（C#），轮询本机窗口并对外提供一个 HTTP 快照接口 |
 | 辅助脚本 | `tools/` | 部署、预览、逻辑测试 |
+
+### 代码结构
+
+```
+main.py            装配层：注册生命周期/命令/钩子/页面 API，起后台轮询
+core/              业务内核（不 import astrbot，可离线单测）
+  constants.py       插件名、版本、档位、默认值
+  text.py            标题清洗、截断、时间显示、跳过名单解析
+  state.py           状态机：快照 → 当前状态 + 起点（含失联/亮屏）
+  runtime.py         配置读取 + 状态持有（core 的唯一入口对象）
+  fetch.py           采集端 HTTP 拉取
+  whitelist.py       白名单解析与精确匹配
+  compose.py         候选 → 名额 → 去重/心跳 → 注入文本
+  overview.py        页面 /overview 的 JSON 视图
+  diagnostics.py     /statustest 的诊断文本
+pages/status/      WebUI 页面（AstrBot 自动扫描）
+tools/             采集端源码 + 离线测试（test_logic.py 鼓包跑真实逻辑）
+```
+
+改注入规则只动 `core/compose.py`；改字段解析只动 `core/text.py`；`main.py` 里不应该出现业务判断。
 
 ## 安装
 
@@ -41,7 +61,7 @@ git clone https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor.git
 3. AstrBot `>= 4.5.0`。
 4. 插件本身**无第三方 Python 依赖**（只用标准库 + AstrBot API）。
 
-> 版本说明：插件版本由 `metadata.yaml` 决定（当前 4.1.2）；采集端是独立程序，自带版本号（当前 4.0.4），两者可以分开升级，不必强行对齐。
+> 版本说明：插件版本由 `metadata.yaml` 决定（当前 4.2.0）；采集端是独立程序，自带版本号（当前 4.0.4），两者可以分开升级，不必强行对齐。
 
 采集端连不上时插件不会报错刷屏，会按 `offline_timeout` 判定失联并注入一条"关机"文案（时间戳钉在最后一次成功通信的时刻，所以说的是"5 分钟前关机"而不是"现在关机"）。
 

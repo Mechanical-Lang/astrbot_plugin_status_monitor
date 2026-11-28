@@ -33,10 +33,18 @@ jobs:
           python - <<'EOF'
           import re
           meta = re.search(r'^version:\s*"([^"]+)"', open('metadata.yaml', encoding='utf-8').read(), re.M).group(1)
-          code = re.search(r'^PLUGIN_VERSION\s*=\s*"([^"]+)"', open('main.py', encoding='utf-8').read(), re.M).group(1)
-          assert meta == code, f'版本不一致：metadata.yaml={meta} main.py={code}'
+          code = re.search(r'^PLUGIN_VERSION\s*=\s*"([^"]+)"', open('core/constants.py', encoding='utf-8').read(), re.M).group(1)
+          assert meta == code, f'版本不一致：metadata.yaml={meta} core/constants.py={code}'
           print(f'版本一致：{meta}')
           EOF
+
+      - name: 分层守卫（core 不得依赖 AstrBot）
+        run: |
+          if grep -rEin '^[[:space:]]*(from|import)[[:space:]]+astrbot' core/; then
+            echo "core/ 出现 astrbot 依赖：业务内核必须能不装 AstrBot 就跑，否则离线测试失效" >&2
+            exit 1
+          fi
+          echo "分层守卫：core/ 无 astrbot 依赖"
 
       - name: 离线规则测试
         run: |

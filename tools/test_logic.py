@@ -83,9 +83,22 @@ def install_fake_astrbot():
 
 
 def load_plugin_class():
-    spec = importlib.util.spec_from_file_location("sm_main", MAIN_PY)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    """把插件目录当成一个包加载，这样 main.py 里的相对导入（from .core import …）才成立。
+
+    生产环境 AstrBot 是 `data.plugins.<目录>.main` 的包路径导入，行为与这里一致；
+    直接按文件路径加载（spec_from_file_location）会让相对导入失败。
+    """
+    import importlib
+
+    plugin_dir = os.path.dirname(os.path.abspath(MAIN_PY))
+    pkg_name = "sm_plugin"
+    if pkg_name not in sys.modules:
+        pkg = types.ModuleType(pkg_name)
+        pkg.__path__ = [plugin_dir]
+        pkg.__file__ = os.path.join(plugin_dir, "__init__.py")
+        sys.modules[pkg_name] = pkg
+    importlib.invalidate_caches()
+    mod = importlib.import_module(pkg_name + ".main")
     return mod.StatusMonitorPlugin, mod
 
 
@@ -250,9 +263,9 @@ def main():
     feed(p, real)
 
     print("\n   当前状态（含起点）：")
-    print(f"     前台行: {p._fg_proc or '(无可报前台)'}"
-          + (f"  自 {p._hhmm(int(p._fg_since))} 起" if p._fg_since else ""))
-    for key, since in p._media_since.items():
+    print(f"     前台行: {p.state.fg_proc or '(无可报前台)'}"
+          + (f"  自 {p._hhmm(int(p.state.fg_since))} 起" if p.state.fg_since else ""))
+    for key, since in p.state.media_since.items():
         print(f"     媒体行: {key}  自 {p._hhmm(int(since))} 起")
 
     print("\n   候选（抢 %d 个名额）：" % cfg["max_events"])
@@ -269,7 +282,7 @@ def main():
     first = p.compose(consume=True)
     print(f"   第 1 次注入：{'有内容' if first else '(空)'}")
     print(f"   紧接着第 2 次：{p.compose(consume=True) or '(空 —— 内容没变，不重复)'}")
-    p._last_inject_at = time.time() - (p._refresh_min() * 60 + 60)
+    p.state.last_inject_at = time.time() - (p._refresh_min() * 60 + 60)
     print(f"   假装过了 {p._refresh_min() + 1} 分钟再注入：{p.compose(consume=True) or '(空)'}")
     print("   （设 inject_refresh_min=0 时，这里会一直是空的）")
 
@@ -280,18 +293,18 @@ def main():
     p2 = make_plugin(cls, cfg)
     feed(p2, {"online": True, "ts": int(time.time()), "foreground": game, "apps": [game],
               "media": [], "display_state": "on", "manual_lock": ""})
-    since = p2._fg_since
-    print(f"   游戏在前台 → 前台行 = {p2._app_name(p2._fg_proc, p2._fg_title)}"
+    since = p2.state.fg_since
+    print(f"   游戏在前台 → 前台行 = {p2._app_name(p2.state.fg_proc, p2.state.fg_title)}"
           f"（自 {p2._hhmm(int(since))} 起）")
     feed(p2, {"online": True, "ts": int(time.time()), "foreground": qq, "apps": [game, qq],
               "media": [], "display_state": "on", "manual_lock": ""})
-    print(f"   切到 QQ 后 → 前台行 = {p2._app_name(p2._fg_proc, p2._fg_title)}"
-          f"（自 {p2._hhmm(int(p2._fg_since))} 起，起点{'没变 ✅' if p2._fg_since == since else '变了 ❌'}）")
+    print(f"   切到 QQ 后 → 前台行 = {p2._app_name(p2.state.fg_proc, p2.state.fg_title)}"
+          f"（自 {p2._hhmm(int(p2.state.fg_since))} 起，起点{'没变 ✅' if p2.state.fg_since == since else '变了 ❌'}）")
     pot = {"proc": "PotPlayerMini64", "title": "PotPlayer", "window": "fullscreen"}
     feed(p2, {"online": True, "ts": int(time.time()), "foreground": pot, "apps": [pot, qq],
               "media": [], "display_state": "on", "manual_lock": ""})
-    print(f"   切到 PotPlayer（可报）→ 前台行换成 {p2._app_name(p2._fg_proc, p2._fg_title)}"
-          f"（起点刷新为 {p2._hhmm(int(p2._fg_since))}）")
+    print(f"   切到 PotPlayer（可报）→ 前台行换成 {p2._app_name(p2.state.fg_proc, p2.state.fg_title)}"
+          f"（起点刷新为 {p2._hhmm(int(p2.state.fg_since))}）")
 
     # ---------------------------------------------------------------- 媒体
     show("5) 媒体：行首是起点；暂停/继续不重置起点")
@@ -300,7 +313,7 @@ def main():
     feed(p3, {"online": True, "ts": int(time.time()), "foreground": game, "apps": [game],
               "media": [song], "display_state": "on", "manual_lock": ""})
     print("   " + (p3.compose(consume=False) or "(空)").replace("\n", "\n   "))
-    p3._force_inject = True
+    p3.state.force_inject = True
     paused = dict(song, status="Paused")
     feed(p3, {"online": True, "ts": int(time.time()), "foreground": game, "apps": [game],
               "media": [paused], "display_state": "on", "manual_lock": ""})
@@ -320,7 +333,7 @@ def main():
     feed(p5, {"online": True, "ts": int(time.time()), "foreground": game, "apps": [game],
               "media": [], "display_state": "on", "manual_lock": ""})
     print("   正常 → " + repr(p5.compose(consume=True)))
-    p5._last_contact = time.time() - 120
+    p5.state.last_contact = time.time() - 120
     refuse(p5)
     print("   失联 → " + repr(p5.compose(consume=True)))
     feed(p5, {"online": True, "ts": int(time.time()), "foreground": game, "apps": [game],
@@ -336,8 +349,8 @@ def main():
               "foreground": {"proc": "explorer", "title": "D:\\x", "window": "windowed"},
               "apps": [{"proc": "explorer", "title": "D:\\x"}],
               "media": [], "display_state": "on", "manual_lock": ""})
-    p6._force_inject = False
-    p6._last_inject_at = time.time()
+    p6.state.force_inject = False
+    p6.state.last_inject_at = time.time()
     print("   PotPlayer 关掉、前台变成 explorer（被跳过）→ " + repr(p6.compose(consume=True))
           + "   （注入里不再有 PotPlayer）")
 

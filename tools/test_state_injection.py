@@ -140,14 +140,14 @@ def main():
     p = new_plugin()
     ss = int(time.time())
     poll(p, snap(ts=ss, fg=GAME))
-    since1 = p._fg_since
+    since1 = p.state.fg_since
     text1 = p.compose(consume=False)
     check("前台行带起点，且起点≈现在", p._hhmm(int(since1)) in text1 and text1.startswith("【状态】"),
           f"-> {text1!r}")
     check("前台行含应用与窗口形态", "GameX" in text1 and "全屏" in text1, f"-> {text1!r}")
     time.sleep(0.2)
     poll(p, snap(ts=ss + 10, fg=GAME))
-    check("同状态再拉：起点不变", p._fg_since == since1)
+    check("同状态再拉：起点不变", p.state.fg_since == since1)
     check("同状态再拉：文本不变", p.compose(consume=False) == text1)
 
     # ---------------------------------------------------------------- 2
@@ -156,8 +156,8 @@ def main():
     print("2) 跳过名单里的窗口（QQ）既不顶替前台行、也不清空它")
     print("=" * 74)
     poll(p, snap(fg=QQ, apps=[GAME, QQ]))
-    check("切 QQ 后前台账仍是 GameX", p._fg_proc == "GameX", f"proc={p._fg_proc}")
-    check("切 QQ 后起点没变", p._fg_since == since1)
+    check("切 QQ 后前台账仍是 GameX", p.state.fg_proc == "GameX", f"proc={p.state.fg_proc}")
+    check("切 QQ 后起点没变", p.state.fg_since == since1)
     check("切 QQ 后注入内容不变", p.compose(consume=False) == text1)
 
     # ---------------------------------------------------------------- 3
@@ -167,8 +167,8 @@ def main():
     print("=" * 74)
     t_before = time.time()
     poll(p, snap(fg=POT, apps=[POT, QQ]))
-    check("前台账换成 PotPlayer", p._fg_proc == "PotPlayerMini64", f"proc={p._fg_proc}")
-    check("起点刷新为切换时刻", p._fg_since >= t_before, f"since={p._fg_since:.1f} >= {t_before:.1f}")
+    check("前台账换成 PotPlayer", p.state.fg_proc == "PotPlayerMini64", f"proc={p.state.fg_proc}")
+    check("起点刷新为切换时刻", p.state.fg_since >= t_before, f"since={p.state.fg_since:.1f} >= {t_before:.1f}")
     text3 = p.compose(consume=False)
     check("注入内容换成 PotPlayer", "PotPlayer" in text3 and "GameX" not in text3, f"-> {text3!r}")
 
@@ -180,13 +180,13 @@ def main():
     p4 = new_plugin()
     song = {"app": "SodaMusic", "title": "鸳鸯债", "artist": "SC", "status": "Playing"}
     poll(p4, snap(fg=GAME, media=[song]))
-    m_since = p4._media_since.get("SodaMusic|鸳鸯债")
+    m_since = p4.state.media_since.get("SodaMusic|鸳鸯债")
     check("媒体起点已记录", m_since is not None)
     t4 = p4.compose(consume=False)
     check("媒体行带起点 + 播放中", p4._hhmm(int(m_since)) in t4 and "鸳鸯债" in t4, f"-> {t4!r}")
     paused = dict(song, status="Paused")
     poll(p4, snap(fg=GAME, media=[paused]))
-    check("暂停后起点不变", p4._media_since.get("SodaMusic|鸳鸯债") == m_since)
+    check("暂停后起点不变", p4.state.media_since.get("SodaMusic|鸳鸯债") == m_since)
     t4b = p4.compose(consume=False)
     check("暂停后行尾变「暂停」", "暂停" in t4b and "播放中" not in t4b, f"-> {t4b!r}")
     check("暂停后起点文字不变", p4._hhmm(int(m_since)) in t4b)
@@ -199,9 +199,9 @@ def main():
     t5_before = time.time()
     song2 = {"app": "SodaMusic", "title": "我好想你", "artist": "秋成", "status": "Playing"}
     poll(p4, snap(fg=GAME, media=[song2]))
-    new_since = p4._media_since.get("SodaMusic|我好想你")
+    new_since = p4.state.media_since.get("SodaMusic|我好想你")
     check("新歌起点已记录", new_since is not None and new_since >= int(t5_before))
-    check("旧歌起点已清掉", "SodaMusic|鸳鸯债" not in p4._media_since)
+    check("旧歌起点已清掉", "SodaMusic|鸳鸯债" not in p4.state.media_since)
 
     # ---------------------------------------------------------------- 6
     print()
@@ -220,7 +220,7 @@ def main():
     print("=" * 74)
     print("7) 超过「注入刷新时间」→ 心跳刷新一次")
     print("=" * 74)
-    p6._last_inject_at = time.time() - 31 * 60      # 假装上次注入是 31 分钟前
+    p6.state.last_inject_at = time.time() - 31 * 60      # 假装上次注入是 31 分钟前
     third = p6.compose(consume=True)
     check("31 分钟后重新注入", third == first, f"-> {third!r}")
     check("再紧接着又不重复", p6.compose(consume=True) == "")
@@ -233,7 +233,7 @@ def main():
     p8 = new_plugin({"inject_refresh_min": 0})
     poll(p8, snap(fg=GAME))
     a = p8.compose(consume=True)
-    p8._last_inject_at = time.time() - 999 * 60     # 放很久也不该重复
+    p8.state.last_inject_at = time.time() - 999 * 60     # 放很久也不该重复
     b = p8.compose(consume=True)
     check("第一次有内容", bool(a))
     check("刷新时间为 0：永不重复", b == "", f"-> {b!r}")
@@ -248,7 +248,7 @@ def main():
     before_offline = p9.compose(consume=True)
     check("失联前正常注入", bool(before_offline))
     check("紧接着不重复", p9.compose(consume=True) == "")
-    p9._last_contact = time.time() - 120            # 假装 2 分钟没通
+    p9.state.last_contact = time.time() - 120            # 假装 2 分钟没通
     poll(p9, None)
     offline_line = p9.compose(consume=True)
     check("失联时注入失联行", "失联" in offline_line, f"-> {offline_line!r}")
@@ -264,7 +264,7 @@ def main():
     p10 = new_plugin()
     poll(p10, snap(fg=GAME))
     p10.compose(consume=True)
-    old_since = p10._fg_since
+    old_since = p10.state.fg_since
     poll(p10, snap(fg=GAME, display="off"))
     off_line = p10.compose(consume=True)
     check("熄屏只报一行", off_line.count("\n") == 0 and "显示器熄灭" in off_line, f"-> {off_line!r}")
@@ -272,7 +272,7 @@ def main():
     media = {"app": "SodaMusic", "title": "某歌", "artist": "", "status": "Playing"}
     time.sleep(0.05)          # Windows 的 time.time() 粒度约 15ms，隔一下才能看到"起点变新"
     poll(p10, snap(fg=GAME, media=[media], display="on"))
-    check("亮屏后前台起点刷新", p10._fg_since > old_since, f"{p10._fg_since:.1f} > {old_since:.1f}")
+    check("亮屏后前台起点刷新", p10.state.fg_since > old_since, f"{p10.state.fg_since:.1f} > {old_since:.1f}")
     check("亮屏后强制注入", p10.compose(consume=True) != "")
 
     # ---------------------------------------------------------------- 11
@@ -291,14 +291,14 @@ def main():
     print("=" * 74)
     p12 = new_plugin()
     poll(p12, snap(fg=POT, apps=[POT]))
-    check("先声明 PotPlayer 前台", p12._fg_proc == "PotPlayerMini64")
+    check("先声明 PotPlayer 前台", p12.state.fg_proc == "PotPlayerMini64")
     p12.compose(consume=True)
     # PotPlayer 关掉了：前台落回 explorer（跳过名单），并且它已不在 apps 列表里
     poll(p12, snap(fg={"proc": "explorer", "title": "D:\\x - 文件资源管理器", "window": "windowed"},
                    apps=[{"proc": "explorer", "title": "", "window": "windowed"}]))
-    check("关掉后前台行被清空", p12._fg_proc == "", f"proc={p12._fg_proc!r}")
-    p12._force_inject = False          # 排除"强制注入"的干扰，只看内容
-    p12._last_inject_at = time.time()  # 刚注入过
+    check("关掉后前台行被清空", p12.state.fg_proc == "", f"proc={p12.state.fg_proc!r}")
+    p12.state.force_inject = False          # 排除"强制注入"的干扰，只看内容
+    p12.state.last_inject_at = time.time()  # 刚注入过
     again = p12.compose(consume=True)
     check("注入里不再有已关闭的应用", again == "", f"-> {again!r}")
 
@@ -309,12 +309,12 @@ def main():
     print("=" * 74)
     p13 = new_plugin()
     poll(p13, snap(fg=GAME, apps=[GAME, QQ]))
-    since13 = p13._fg_since
+    since13 = p13.state.fg_since
     time.sleep(0.05)
     # 切到 QQ：游戏仍然在 apps 里（只是不在前台）→ 前台行不该被清掉
     poll(p13, snap(fg=QQ, apps=[{"proc": "GameX", "title": "GameX", "window": "windowed"}, QQ]))
-    check("前台行仍然是 GameX", p13._fg_proc == "GameX", f"proc={p13._fg_proc!r}")
-    check("起点不变", p13._fg_since == since13)
+    check("前台行仍然是 GameX", p13.state.fg_proc == "GameX", f"proc={p13.state.fg_proc!r}")
+    check("起点不变", p13.state.fg_since == since13)
 
     # ---------------------------------------------------------------- 14
     print()
@@ -373,11 +373,11 @@ def main():
     first17 = test_logic.run_inject(p17, EV_OWN)
     check("白名单会话正常注入", "【状态】" in first17, f"-> {first17!r}")
     poll(p17, snap(fg=GAME, display="off"))          # 熄屏 = 只报一次的短路行
-    at_before = p17._last_inject_at
+    at_before = p17.state.last_inject_at
     blocked = test_logic.run_inject(p17, EV_OTHER)
     check("陌生会话：没有注入", "【状态】" not in blocked and blocked == "你好", f"-> {blocked!r}")
-    check("陌生会话：没有推进注入时间（没消费）", p17._last_inject_at == at_before)
-    check("陌生会话：没有清掉熄屏的一次性标志", p17._display_off_reported is False)
+    check("陌生会话：没有推进注入时间（没消费）", p17.state.last_inject_at == at_before)
+    check("陌生会话：没有清掉熄屏的一次性标志", p17.state.display_off_reported is False)
     own17 = test_logic.run_inject(p17, EV_OWN)
     check("白名单会话仍然拿到那条熄屏独占行", "显示器熄灭" in own17, f"-> {own17!r}")
 

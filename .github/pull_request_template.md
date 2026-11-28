@@ -16,4 +16,4 @@
 - [ ] 白名单判定仍在 `compose(consume=True)` 之前，且仍是精确匹配
 - [ ] 没有新增真实 IP / QQ 号 / 绝对路径 / 密钥 / 日志里的个人信息
 - [ ] 行为变化已写进 `CHANGELOG.md`
-- [ ] 改了版本号的话，`metadata.yaml` 与 `main.py` 的 `PLUGIN_VERSION` 一致（CI 会校验）
+- [ ] 改了版本号的话，`metadata.yaml` 与 `core/constants.py` 的 `PLUGIN_VERSION` 一致（CI 会校验）
