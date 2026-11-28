@@ -26,8 +26,16 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Source = (Join-Path $PSScriptRoot "..\status_monitor_v4"),
-    [string]$PluginsDir = $(if ($env:ASTRBOT_PLUGINS_DIR) { $env:ASTRBOT_PLUGINS_DIR } else { "C:\Users\user\OneDrive\Desktop\AstrBot\data\plugins" }),
+    # repo 根就是插件根（2026-11-28 起 repo 是唯一编辑源，不再有 status_monitor_v4 源目录）
+    [string]$Source = (Join-Path $PSScriptRoot ".."),
+    # 依次尝试：环境变量 → AstrBot 默认安装位置；认不出来就报错，不瞎猜
+    [string]$PluginsDir = $(
+        if ($env:ASTRBOT_PLUGINS_DIR) { $env:ASTRBOT_PLUGINS_DIR }
+        else {
+            $guess = Join-Path $env:USERPROFILE "OneDrive\Desktop\AstrBot\data\plugins"
+            if (Test-Path -LiteralPath $guess) { $guess } else { "" }
+        }
+    ),
     [string]$PluginDirName = "astrbot_plugin_status_monitor",
     [switch]$DryRun,
     [switch]$SkipBackup,
@@ -42,6 +50,7 @@ function Ok([string]$msg) { Write-Host "✓ $msg" -ForegroundColor Green }
 
 # ---- 0) 基本检查 ----------------------------------------------------------
 $Source = (Resolve-Path -LiteralPath $Source).Path
+if (-not $PluginsDir) { Fail "找不到 AstrBot 的 data\plugins：用 -PluginsDir 指定，或设环境变量 ASTRBOT_PLUGINS_DIR" }
 $live = Join-Path $PluginsDir $PluginDirName
 
 if (-not (Test-Path -LiteralPath (Join-Path $Source "main.py"))) {
@@ -79,19 +88,29 @@ if ($SkipBackup) {
 }
 
 # ---- 3) 覆盖 + 清字节码 ---------------------------------------------------
-Step "复制 $Source\* → $live\"
-if (-not $DryRun) { Copy-Item -Path (Join-Path $Source "*") -Destination $live -Recurse -Force }
+# 只部署运行需要的文件：tools/docs/.github/config.example 留在仓库，不进线上目录
+$items = @("main.py", "__init__.py", "_conf_schema.json", "metadata.yaml",
+           "README.md", "CHANGELOG.md", "SECURITY.md", "LICENSE",
+           "core", "pages", "docs")
+Step "复制 $Source\{$($items -join ', ')} → $live\"
+if (-not $DryRun) {
+    foreach ($i in $items) {
+        $p = Join-Path $Source $i
+        if (Test-Path -LiteralPath $p) { Copy-Item -LiteralPath $p -Destination $live -Recurse -Force }
+        else { Write-Host "  ? 跳过（不存在）：$i" -ForegroundColor Yellow }
+    }
+}
 
-$pycache = Join-Path $live "__pycache__"
-if (Test-Path -LiteralPath $pycache) {
-    Step "清 __pycache__"
-    if (-not $DryRun) { Remove-Item -LiteralPath $pycache -Recurse -Force }
+$pyc = Get-ChildItem -LiteralPath $live -Recurse -Directory -Filter "__pycache__" -ErrorAction SilentlyContinue
+if ($pyc) {
+    Step "清 __pycache__（含子目录）"
+    if (-not $DryRun) { $pyc | Remove-Item -Recurse -Force }
 }
 
 # ---- 4) 逐文件哈希核对 ----------------------------------------------------
 if (-not $DryRun) {
     Step "逐文件哈希核对"
-    $files = @("main.py", "__init__.py", "metadata.yaml", "_conf_schema.json")
+    $files = @("main.py", "__init__.py", "metadata.yaml", "_conf_schema.json", "core\state.py", "core\compose.py")
     $bad = @()
     foreach ($f in $files) {
         $a = (Get-FileHash -LiteralPath (Join-Path $Source $f) -Algorithm SHA256).Hash
