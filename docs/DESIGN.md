@@ -113,6 +113,8 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 | 2026-11-28 | 4.2.0 | 落地 `core/` 分层：`constants`/`text`/`state`/`runtime`/`fetch`/`whitelist`/`compose`/`overview`/`diagnostics`；`main.py` 降为装配层（约 290 行）；`core` 禁止 import astrbot（CI 守卫） | 单类 819 行改一处要通读；判断逻辑与框架耦合导致只能靠假桩测试 | `main.py`、`core/*`（新增）、`tools/test_logic.py`（改按包导入）、`tools/test_state_injection.py`（状态属性改 `p.state.*`）、`.github/workflows/check.yml`、`README.md`、`docs/DESIGN.md` |
 
 | 2026-11-28 | 4.2.0 | 流程收口：repo 改为**唯一编辑源**（旧 `plugin\status_monitor_v4` 源目录与 `repo.seed\` 归档后删除）；新增 `tools/check.ps1`（与 CI 同款五项自检）、`tools/sync.ps1`（线上↔repo 差异核对与回写）；`tools/deploy.ps1` 默认源改为 repo 根、显式文件清单部署 | 同一份代码存三份必然漂移；手工部署易漏文件与 `__pycache__` | `tools/check.ps1`（新增）、`tools/sync.ps1`（新增）、`tools/deploy.ps1`、`docs/DESIGN.md`、`README.md` |
+| 2026-11-28 | 4.2.0 | 流程收口：repo 改为**唯一编辑源**（旧 `plugin\status_monitor_v4` 源目录与 `repo.seed\` 归档后删除）；新增 `tools/check.ps1`（与 CI 同款五项自检）、`tools/sync.ps1`（线上↔repo 差异核对与回写）；`tools/deploy.ps1` 默认源改为 repo 根、显式文件清单部署 | 同一份代码存三份必然漂移；手工部署易漏文件与 `__pycache__` | `tools/check.ps1`（新增）、`tools/sync.ps1`（新增）、`tools/deploy.ps1`、`docs/DESIGN.md`、`README.md` |
+| 2026-11-28 | 4.2.1 | 运维脚本移出公开仓库：`check.ps1`/`deploy.ps1`/`sync.ps1`/`inject_preview.py` 迁到项目本地 `_运维\`；`tools\` 只保留采集端源码、离线测试、敏感串扫描 | 这些脚本绑定本机目录（AstrBot 安装路径、内部数据根），对使用者无用，还会把私人路径写进公开仓库 | `tools/*`（删 4）、`README.md`、`tools/scan_secrets.py`（本机目录改由环境变量注入） |
 
 ## 12. 仓库工程面待办
 

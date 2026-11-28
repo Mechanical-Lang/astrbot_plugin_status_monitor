@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | 插件 | 仓库根 + `core/` | 装进 AstrBot 的插件本体。`main.py` 只做装配（注册、轮询、注入挂钩），判断逻辑全在 `core/` |
 | 采集端 | `tools/StatusSender/` | Windows 桌面小程序（C#），轮询本机窗口并对外提供一个 HTTP 快照接口 |
-| 辅助脚本 | `tools/` | 部署、预览、逻辑测试 |
+| 辅助脚本 | `tools/` | 采集端源码、离线测试、敏感串扫描（部署等本机运维脚本不进公开仓库） |
 
 ### 代码结构
 
@@ -32,7 +32,7 @@ core/              业务内核（不 import astrbot，可离线单测）
   overview.py        页面 /overview 的 JSON 视图
   diagnostics.py     /statustest 的诊断文本
 pages/status/      WebUI 页面（AstrBot 自动扫描）
-tools/             采集端源码 + 离线测试（test_logic.py 鼓包跑真实逻辑）
+tools/             采集端源码 + 离线测试 + 敏感串扫描（与 CI 共用规则）
 ```
 
 改注入规则只动 `core/compose.py`；改字段解析只动 `core/text.py`；`main.py` 里不应该出现业务判断。
