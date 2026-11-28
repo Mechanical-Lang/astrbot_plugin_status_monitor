@@ -36,3 +36,15 @@ jobs:
             exit 1
           fi
           echo "敏感串扫描：0 命中"
+
+  build-sender:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: 编译 StatusSender（.NET 9 / WinRT）
+        run: dotnet build tools/StatusSender/StatusSender_v4.csproj -c Release --nologo
