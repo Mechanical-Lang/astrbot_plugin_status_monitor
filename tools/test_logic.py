@@ -24,7 +24,7 @@ import types
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MAIN_PY = os.path.join(HERE, "..", "status_monitor_v4", "main.py")
+MAIN_PY = os.path.join(HERE, "..", "main.py")
 
 
 # ---------------------------------------------------------------- 假 astrbot

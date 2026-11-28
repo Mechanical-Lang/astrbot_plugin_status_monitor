@@ -28,6 +28,10 @@ jobs:
           print('metadata OK')
           EOF
 
+      - name: 离线规则测试
+        run: |
+          python tools/test_state_injection.py
+
       - name: 敏感串扫描
         run: |
           if grep -rEIn --exclude-dir=.git --exclude-dir=.github --exclude=.gitignore \

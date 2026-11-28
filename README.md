@@ -39,6 +39,15 @@ git clone https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor.git
 
 采集端连不上时插件不会报错刷屏，会按 `offline_timeout` 判定失联并注入一条"关机"文案（时间戳钉在最后一次成功通信的时刻，所以说的是"5 分钟前关机"而不是"现在关机"）。
 
+## 界面
+
+采集端设置窗口（`tools/StatusSender`，v4.0.4 实物截图，布局未变）：
+
+![设置窗口](tools/StatusSender/screenshots/settings_v4.0.4.png)
+
+> 插件的 WebUI 页面在 AstrBot 侧栏，截图会随界面改版过期，这里不放图；打开插件页即可看到实时状态。
+
+
 ## 配置项
 
 | 配置 | 默认 | 说明 |
