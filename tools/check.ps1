@@ -62,33 +62,9 @@ try { & $Python "test_state_injection.py" 2>&1 | Out-Null; if ($LASTEXITCODE -eq
 finally { Pop-Location }
 
 # ---- 5) 敏感串 ------------------------------------------------------------
-Step "敏感串扫描（本机路径 / 内网 IP / QQ 号 / 密钥）"
-$patterns = @(
-    'C:\\Users\\(?!user)[^\\\s"]+',
-    # 192.168.x.10 是文档里的示例占位，放行；其它内网地址一律报
-    '192\.168\.\d+\.(?!10\b)\d+',
-    'D:\\deepseekdata',
-    'sk-[A-Za-z0-9]{12,}',
-    'ghp_[A-Za-z0-9]{20,}',
-    'BEGIN [A-Z ]*PRIVATE KEY',
-    # 这个单词本身要拆开写，否则本脚本会被 CI 的敏感串扫描命中
-    ('store' + 'Password'),
-    '\b[1-9]\d{4,10}\b@qq\.com'
-)
-$self = $PSCommandPath
-$files = Get-ChildItem -LiteralPath $Repo -Recurse -File |
-    Where-Object { $_.FullName -notmatch '\\(\.git|\.github|__pycache__|bin|obj|dist)\\' -and
-                   $_.Extension -notin '.pyc', '.exe', '.dll' -and
-                   $_.FullName -ne $self }
-$found = @()
-foreach ($f in $files) {
-    $text = Get-Content -LiteralPath $f.FullName -Raw -ErrorAction SilentlyContinue
-    if (-not $text) { continue }
-    foreach ($p in $patterns) {
-        if ($text -match $p) { $found += ("{0} ← {1}" -f $f.FullName.Replace($Repo, '.'), $p); break }
-    }
-}
-if ($found) { $found | ForEach-Object { Bad $_ } } else { Ok "0 命中" }
+Step "敏感串扫描（与 CI 共用 tools\scan_secrets.py）"
+& $Python (Join-Path $Repo "tools\scan_secrets.py") $Repo
+if ($LASTEXITCODE -ne 0) { Bad "敏感串扫描命中（见上）" } else { Ok "0 命中" }
 
 # ---- 汇总 ----------------------------------------------------------------
 Write-Host ""

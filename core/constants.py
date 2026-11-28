@@ -4,7 +4,7 @@
 """
 
 PLUGIN_NAME = "astrbot_plugin_status_monitor"
-PLUGIN_VERSION = "4.2.0"
+PLUGIN_VERSION = "4.2.1"
 
 # 候选分档（数字越小越优先）
 #   · 熄屏 / 失联 / 锁定 → **不参与抢名额**，走短路独占（见 compose）

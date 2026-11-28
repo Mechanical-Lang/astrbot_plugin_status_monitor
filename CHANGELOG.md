@@ -2,6 +2,12 @@
 
 格式：`## [版本] - YYYY-MM-DD`，只记对外可见的行为变化。
 
+## [4.2.1] - 2026-11-28
+
+- 无行为变化。发布内容为仓库工程面收口：`repo` 成为唯一编辑源（不再有独立源目录与 `repo.seed`），新增 `tools/check.ps1`（五项自检）、`tools/sync.ps1`（线上与仓库差异核对）、`tools/scan_secrets.py`（本地与 CI 共用的敏感串规则）。
+- 安全扫描规则收紧：新增本机账户路径、内部数据根目录、非示例内网 IP 三项检查，CI 与本地用同一份规则，不再出现“本地过、CI 松”的落差。
+- 采集端未改动，本版 Release 不重复上传 exe（用 v4.2.0 的下载链接）。
+
 ## [4.2.0] - 2026-11-28
 
 - 结构重构：`main.py` 从 819 行单类改为**装配层**，业务逻辑拆进 `core/`（`constants`/`text`/`state`/`runtime`/`fetch`/`whitelist`/`compose`/`overview`/`diagnostics`）。

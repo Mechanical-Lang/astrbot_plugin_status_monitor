@@ -51,13 +51,7 @@ jobs:
           python tools/test_state_injection.py
 
       - name: 敏感串扫描
-        run: |
-          if grep -rEIn --exclude-dir=.git --exclude-dir=.github --exclude=.gitignore \
-            'sk-[A-Za-z0-9]{12,}|ghp_[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY|storePassword' .; then
-            echo "发现敏感串，请脱敏后重试" >&2
-            exit 1
-          fi
-          echo "敏感串扫描：0 命中"
+        run: python tools/scan_secrets.py .
 
   build-sender:
     runs-on: windows-latest
