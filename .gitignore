@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 运行期数据与本地配置
+data/
+data/config.json
+config.json
+*.log
+*.db
+*.sqlite*
+
+# 备份与临时文件
+*.bak
+*.bak_*
+*.tmp
+*.old
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 本地私有配置（不进仓库）
+local.properties
+*.jks
+*.keystore
+keystore.properties

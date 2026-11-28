@@ -1,0 +1,64 @@
+{
+  "game_pc_url": {
+    "description": "游戏端状态服务地址",
+    "hint": "StatusSender v4 的 HTTP 地址，例如 http://192.168.1.10:5000/status",
+    "type": "string",
+    "default": "http://192.168.1.10:5000/status"
+  },
+  "whitelist": {
+    "description": "聊天侧白名单（填 QQ 或会话 UMO；留空 = 不限制）",
+    "hint": "每行一条，两种写法：① QQ 号（如 100000000）→ 这个人的任何会话都放行；② 完整会话 UMO（如 my_bot:FriendMessage:100000000）→ 只放行这一个会话。UMO 用内置 /sid 指令查。留空 = 不限制（谁都能拿到状态注入）；非空 = 名单外的人/会话聊天照常，但不会带上你的状态。",
+    "type": "list",
+    "items": {
+      "type": "string"
+    },
+    "default": []
+  },
+  "fetch_interval": {
+    "description": "拉取间隔（秒）",
+    "hint": "后台每隔这么久拉一次游戏端快照（状态类，不再需要游标增量）",
+    "type": "int",
+    "default": 10
+  },
+  "inject_refresh_min": {
+    "description": "注入刷新时间（分钟，0 = 相同内容永不重复注入）",
+    "hint": "「与上次注入完全相同」的内容，隔这么久才重新注入一次（心跳）。设 0 = 只有内容变化才注入。注意：插件重启后、以及游戏端失联恢复后，都会强制注入一次，不受这里限制。",
+    "type": "int",
+    "default": 30
+  },
+  "max_events": {
+    "description": "每轮最多注入几条",
+    "type": "int",
+    "default": 3
+  },
+  "max_item_chars": {
+    "description": "单条最多多少字（超出截断）",
+    "type": "int",
+    "default": 80
+  },
+  "max_total_chars": {
+    "description": "整段最多多少字（超出截断）",
+    "type": "int",
+    "default": 200
+  },
+  "offline_timeout": {
+    "description": "多久无响应算失联（秒）",
+    "hint": "失联事件的时间戳会钉在最后一次成功通信的时刻，所以才会说『5 分钟前关机』",
+    "type": "int",
+    "default": 30
+  },
+  "offline_status": {
+    "description": "失联文案",
+    "type": "string",
+    "default": "关机"
+  },
+  "skip_titles": {
+    "description": "要跳过的窗口标题关键词（命中则不注入）",
+    "hint": "可在插件页面的可视化界面里勾选维护",
+    "type": "list",
+    "items": {
+      "type": "string"
+    },
+    "default": ["任务切换", "系统托盘溢出窗口。", "的跳转列表", "Program Manager"]
+  }
+}

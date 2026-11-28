@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>状态监控</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title">
+        <h1>状态监控</h1>
+        <span class="version" id="version"></span>
+      </div>
+      <div class="actions">
+        <span class="badge" id="conn">连接中…</span>
+        <button id="refresh" class="btn">立即拉取</button>
+        <label class="auto"><input type="checkbox" id="auto" checked /> 自动刷新</label>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>当前事实</h2>
+      <div class="facts" id="facts"></div>
+    </section>
+
+    <section class="card">
+      <h2>当前状态（会注入的东西）</h2>
+      <div class="hint">
+        注入的是「<b>当前还在生效的状态 + 起点</b>」：起点 = 插件第一次读到的时刻。
+        跳过名单里的窗口<b>不算「我的活动」</b>，既不顶替下面这行、也不清空它。
+      </div>
+      <div id="state"></div>
+    </section>
+
+    <section class="card">
+      <h2>这一轮会注入什么</h2>
+      <pre class="preview" id="preview"></pre>
+      <div class="hint" id="preview-meta"></div>
+      <div class="hint" id="inject-meta"></div>
+    </section>
+
+    <section class="card">
+      <h2>候选（按档位抢名额）</h2>
+      <div class="hint">① 前台状态 ② 媒体-播放中 ③ 媒体-暂停 ④ 显示器亮起｜某档超额时取该档<b>起点最新</b>的</div>
+      <div id="candidates"></div>
+    </section>
+
+    <section class="card">
+      <h2>白名单（谁能拿到状态注入）</h2>
+      <div class="hint">
+        配置项 <code>whitelist</code>：每行一条，填 <b>QQ 号</b>（这个人的任何会话都放行）或
+        <b>完整会话 UMO</b>（只放行那一个会话，用内置 <code>/sid</code> 查）。
+        <b>留空 = 不限制</b>；名单外的会话聊天照常，只是不会带上状态。
+      </div>
+      <div class="facts" id="whitelist"></div>
+    </section>
+
+    <section class="card">
+      <h2>要跳过的窗口</h2>
+      <div class="hint">
+        勾选后，该窗口<b>不算「我的活动」</b>：它的切换不会出现在注入里（前台行保持上一个可报的应用）。
+        <b>这是噪音过滤，不是游戏名单。</b>关键词按「包含」匹配，也可以自己加。
+      </div>
+      <div class="skip-add">
+        <input id="skip-input" type="text" placeholder="添加关键词，例如：任务切换" />
+        <button id="skip-add" class="btn">添加</button>
+        <button id="skip-save" class="btn primary">保存</button>
+        <span class="hint" id="skip-status"></span>
+      </div>
+      <div id="skip-list" class="skip-list"></div>
+      <details>
+        <summary>当前生效的关键词</summary>
+        <div id="skip-current" class="hint"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>媒体会话（游戏端原始）</h2>
+      <div id="media"></div>
+    </section>
+
+    <section class="card">
+      <h2>游戏端健康</h2>
+      <div class="hint">
+        游戏端 v4.0.2+ 会带上新鲜度字段：<b>数据年龄一直变大 = 采集卡住了</b>（会自动自愈，日志在游戏端目录 status_sender.log）。
+      </div>
+      <div class="facts" id="game"></div>
+    </section>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+/* 状态监控 · 页面样式（跟随 AstrBot 的 data-theme 切换明暗） */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #3b82f6;
+  --green: #16a34a;
+  --red: #dc2626;
+  --chip: #eef2f7;
+}
+html[data-theme="dark"] {
+  --bg: #16181d;
+  --card: #1f2229;
+  --text: #e6e8eb;
+  --muted: #9aa3ad;
+  --line: #2d323b;
+  --accent: #60a5fa;
+  --green: #4ade80;
+  --red: #f87171;
+  --chip: #262b33;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 "Microsoft YaHei UI", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+header {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.title { display: flex; align-items: baseline; gap: 8px; }
+h1 { font-size: 20px; margin: 0; }
+.version { color: var(--muted); font-size: 12px; }
+.actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.auto { color: var(--muted); font-size: 13px; }
+
+.badge {
+  padding: 3px 10px; border-radius: 999px; font-size: 12px;
+  background: var(--chip); color: var(--muted);
+}
+.badge.online { background: rgba(22,163,74,.14); color: var(--green); }
+.badge.offline { background: rgba(220,38,38,.14); color: var(--red); }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px; margin-bottom: 14px;
+}
+.card h2 { font-size: 15px; margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 18px; }
+.fact { display: flex; gap: 8px; border-bottom: 1px dashed var(--line); padding: 4px 0; }
+.fact .k { color: var(--muted); min-width: 76px; flex: none; }
+.fact .v { word-break: break-all; }
+
+.preview {
+  background: var(--chip); border-radius: 8px; padding: 10px 12px; margin: 0;
+  white-space: pre-wrap; word-break: break-all; font-family: Consolas, "Courier New", monospace;
+  font-size: 13px; min-height: 44px;
+}
+
+.row {
+  display: flex; gap: 10px; align-items: center;
+  padding: 5px 8px; border-radius: 6px; border-bottom: 1px solid var(--line);
+}
+.row.on { background: rgba(59,130,246,.10); }
+.row .tier { color: var(--muted); font-size: 12px; min-width: 92px; flex: none; }
+.row .txt { flex: 1; word-break: break-all; }
+.row .mark { color: var(--muted); font-size: 12px; flex: none; }
+
+.skip-add { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.skip-add input[type="text"] {
+  flex: 1; min-width: 200px; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text);
+}
+.btn {
+  padding: 6px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--chip); color: var(--text); font-size: 13px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.skip-list { max-height: 320px; overflow: auto; border-top: 1px solid var(--line); }
+.skip-row { display: flex; gap: 10px; align-items: center; padding: 5px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.skip-row .p { min-width: 150px; flex: none; font-family: Consolas, monospace; font-size: 12px; }
+.skip-row .t { flex: 1; color: var(--muted); font-size: 12px; word-break: break-all; }
+.skip-row .c { color: var(--muted); font-size: 12px; flex: none; }
+
+details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 8px; }

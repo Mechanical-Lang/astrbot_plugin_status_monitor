@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- 媒体会话是 WinRT API，需要带 Windows 版本的 TFM -->
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>StatusSender</AssemblyName>
+    <RootNamespace>StatusSender</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>4.0.4</Version>
+    <AssemblyTitle>AstrBot 状态发送器</AssemblyTitle>
+    <Product>StatusSender</Product>
+  </PropertyGroup>
+
+</Project>

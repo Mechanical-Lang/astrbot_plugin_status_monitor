@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="4.0.0.0" name="StatusSender.app"/>
+
+  <!-- v4 关键改动：不再 requireAdministrator。
+       旧版用 HttpListener 绑 http://+:5000/，必须要管理员或 urlacl；
+       v4 改用 TcpListener 自己实现 HTTP，普通用户即可绑定。
+       高 DPI 由 ApplicationConfiguration.Initialize() / ApplicationHighDpiMode 处理，
+       不在此处声明（否则会触发 WFO0003 警告）。 -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 / 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+    </application>
+  </compatibility>
+</assembly>

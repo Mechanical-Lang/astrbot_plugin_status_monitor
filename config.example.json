@@ -1,0 +1,17 @@
+{
+  "game_pc_url": "http://192.168.1.10:5000/status",
+  "whitelist": [],
+  "fetch_interval": 10,
+  "inject_refresh_min": 30,
+  "max_events": 3,
+  "max_item_chars": 80,
+  "max_total_chars": 200,
+  "offline_timeout": 30,
+  "offline_status": "关机",
+  "skip_titles": [
+    "任务切换",
+    "系统托盘溢出窗口。",
+    "的跳转列表",
+    "Program Manager"
+  ]
+}

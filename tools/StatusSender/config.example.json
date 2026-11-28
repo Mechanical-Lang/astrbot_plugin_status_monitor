@@ -1,0 +1,12 @@
+{
+  "server_port": 5000,
+  "check_interval": 3,
+  "auto_start": false,
+  "start_minimized": false,
+  "compat_legacy_status": true,
+  "watchdog_enable": true,
+  "stall_soft_sec": 30,
+  "stall_restart_after": 3,
+  "media_timeout_ms": 2000,
+  "media_poll_sec": 60
+}
