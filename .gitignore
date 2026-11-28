@@ -22,6 +22,15 @@ config.json
 .idea/
 *.swp
 
+# .NET 构建产物（采集端）
+bin/
+obj/
+*.user
+*.suo
+
+# 本地打包产物（dotnet publish -o dist）
+dist/
+
 # 本地私有配置（不进仓库）
 local.properties
 *.jks
