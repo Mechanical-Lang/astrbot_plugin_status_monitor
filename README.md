@@ -163,6 +163,17 @@ CI 在 Windows 上还会编译采集端（`dotnet build tools/StatusSender`）�
 - **默认 `whitelist` 为空 = 不限制**，也就是机器人所在的任何会话都能拿到状态。自己部署时建议第一件事就填上白名单（QQ 号或 `/sid` 取到的 UMO）；`/statustest` 的诊断内容同样受这份名单约束，名单外只回身份提示。
 - 仓库内不含任何真实地址、QQ 号或密钥。
 
+## AI 辅助说明
+
+本项目的代码、文档与发布流程**由 AI 辅助完成**，作者负责需求定义、设计取舍、实机验证与发版决定。具体范围：
+
+- 插件代码（含 v4 起的注入逻辑与 4.2.0 的 `core/` 分层重构）：AI 起草，作者审读、离线测试与线上实测后才发版。
+- 文档（README、`docs/DESIGN.md`、`docs/api.md`、CHANGELOG）：AI 起草，结论以作者验收为准。
+- 采集端 `tools/StatusSender/`：在同一流程中维护，改动需在 Windows 实机跑 `--uitest` / `--stalltest` 才认可。
+- 导出脱敏与 Git Data API 发布脚本：AI 编写，每次发版都校验远端 SHA 与本地提交一致。
+
+这样标注的原因：让使用者知道**维护方式**——issue/PR 按普通开源项目对待即可，也可以直接描述现象让 AI 复现；引用本项目时按 MIT 署名。
+
 ## 许可
 
 MIT，见 `LICENSE`。
