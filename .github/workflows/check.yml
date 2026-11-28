@@ -28,6 +28,16 @@ jobs:
           print('metadata OK')
           EOF
 
+      - name: 版本一致性
+        run: |
+          python - <<'EOF'
+          import re
+          meta = re.search(r'^version:\s*"([^"]+)"', open('metadata.yaml', encoding='utf-8').read(), re.M).group(1)
+          code = re.search(r'^PLUGIN_VERSION\s*=\s*"([^"]+)"', open('main.py', encoding='utf-8').read(), re.M).group(1)
+          assert meta == code, f'版本不一致：metadata.yaml={meta} main.py={code}'
+          print(f'版本一致：{meta}')
+          EOF
+
       - name: 离线规则测试
         run: |
           python tools/test_state_injection.py

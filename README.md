@@ -75,6 +75,61 @@ git clone https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor.git
 - 插件重启后、采集端失联恢复后，各强制注入一次，不受 `inject_refresh_min` 限制。
 - 判定在白名单之后、`compose` 之前，所以名单外会话的上下文完全不受影响。
 
+## 故障排查
+
+**插件页打不开 / 侧栏没有"状态监控"**
+
+先看 AstrBot 日志有没有 `当前 AstrBot 不支持 register_web_api`。有这行说明 AstrBot 版本太老（需 4.29+），页面不可用但注入功能仍然正常。
+
+**一直显示"关机"，但采集端在跑**
+
+按顺序排：
+
+1. 在 AstrBot 那台机器上直接访问 `http://<采集端IP>:5000/status`，能出 JSON 才说明网络通。
+2. 出不来 → 防火墙/不同网段/采集端端口被占。采集端正运行时端口被占会启动失败，看它自己的日志。
+3. 能出 JSON 但页面还是离线 → 检查 `game_pc_url` 是不是写成了 `localhost`（插件跑在 AstrBot 主机上，`localhost` 指向 AstrBot 自己，不是游戏机）。
+4. 地址对了仍不通 → 点页面"立即刷新"看返回的报错文本，会带具体异常。
+
+**状态里出现不该出现的窗口**
+
+页面勾选对应进程 → 保存，写回 `skip_titles`。关键词同时匹配**标题和进程名**；直接填进程名（如 `Taskmgr.exe`）最稳。
+
+**白名单填了但没生效**
+
+- 空表 = 不限制，这不是故障。
+- 填 QQ 号是按**发送者**放行，不是按会话。
+- 填会话要填完整 UMO，用 `/sid` 取，形如 `my_bot:FriendMessage:100000000`。
+- 精确匹配，`123` 不会放过 `1234`；改完配置要重载插件。
+
+**注入的条数/字数不对**
+
+`max_events` 控条数，`max_item_chars` / `max_total_chars` 控长度。改了不生效先确认改的是插件配置页而不是 `config.example.json`。
+
+**同一句话反复出现**
+
+内容不变时按 `inject_refresh_min` 的心跳重复（默认 30 分钟）。不想重复就设成 `0`。
+
+**想确认这轮到底注入了什么**
+
+聊天里发 `/statustest`，会打印当前快照、候选列表和本轮注入文本，不需要真的对话。
+
+## 卸载
+
+1. AstrBot 插件管理里停用/删除 `astrbot_plugin_status_monitor`（手动装的就删 `data/plugins/` 下对应目录）。
+2. 采集端单独退出，取消它的开机自启（设置窗口里关）。
+3. 删掉插件配置（`data/config/` 下对应项）即可，仓库不留任何数据。
+
+## 贡献
+
+`docs/DESIGN.md` 讲架构与取舍，`docs/api.md` 讲接口契约。改注入规则前请先读 DESIGN §4（白名单的判定顺序有副作用约束）。
+
+```
+python tools/test_state_injection.py   # 状态机与注入逻辑的离线测试
+python tools/test_logic.py             # 候选选择与文本裁剪
+```
+
+CI 在 Windows 上还会编译采集端（`dotnet build tools/StatusSender`），改 C# 代码请确保能过。
+
 ## 隐私
 
 - 采集端只上报窗口标题、进程名、媒体标题这类**本机可见信息**，不上传文件、不截屏、不记录键盘。

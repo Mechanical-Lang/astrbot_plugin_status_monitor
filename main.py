@@ -47,7 +47,7 @@ from astrbot.api.star import Context, Star, register
 from astrbot.api.web import error_response, json_response, request
 
 PLUGIN_NAME = "astrbot_plugin_status_monitor"
-PLUGIN_VERSION = "4.1.0"
+PLUGIN_VERSION = "4.1.1"
 
 # 候选分档（数字越小越优先）
 #   · 熄屏 / 失联 / 锁定 → **不参与抢名额**，走短路独占（见 compose）
@@ -159,7 +159,8 @@ class StatusMonitorPlugin(Star):
             req.add_header("Cache-Control", "no-cache")
             with urllib.request.urlopen(req, timeout=3) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-        except Exception:
+        except Exception as e:
+            logger.debug(f"[StatusMonitor] 拉取失败（按失联计时）: {e}")
             data = None
 
         now = time.time()
@@ -323,12 +324,14 @@ class StatusMonitorPlugin(Star):
                 return ""
             try:
                 return str(fn() or "").strip()
-            except Exception:
+            except Exception as e:
+                logger.debug(f"[StatusMonitor] 取 {name} 失败: {e}")
                 return ""
 
         try:
             umo = str(getattr(event, "unified_msg_origin", "") or "").strip()
-        except Exception:
+        except Exception as e:
+            logger.debug(f"[StatusMonitor] 取 unified_msg_origin 失败: {e}")
             umo = ""
         return {
             "umo": umo,
@@ -811,6 +814,6 @@ class StatusMonitorPlugin(Star):
         try:
             if self._poller is not None:
                 self._poller.cancel()
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"[StatusMonitor] 停止轮询任务失败: {e}")
         logger.info("[StatusMonitor] terminated")
