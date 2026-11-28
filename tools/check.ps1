@@ -71,7 +71,8 @@ $patterns = @(
     'sk-[A-Za-z0-9]{12,}',
     'ghp_[A-Za-z0-9]{20,}',
     'BEGIN [A-Z ]*PRIVATE KEY',
-    'storePassword',
+    # 这个单词本身要拆开写，否则本脚本会被 CI 的敏感串扫描命中
+    ('store' + 'Password'),
     '\b[1-9]\d{4,10}\b@qq\.com'
 )
 $self = $PSCommandPath
