@@ -110,6 +110,7 @@ function render(d) {
 
   // ---- 白名单（v4.1.0） ----
   const wl = d.whitelist || [];
+  $("wl-warn").classList.toggle("hidden", wl.length > 0);
   const la = d.last_access || null;
   $("whitelist").innerHTML = [
     ["名单", wl.length ? esc(wl.join("　")) : "(空 → 不限制，谁都能注入)"],

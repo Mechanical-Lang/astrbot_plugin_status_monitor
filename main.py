@@ -1,4 +1,4 @@
-"""Status Monitor v4.1.1 — 「当前状态 + 起点」注入 + 聊天侧白名单 + WebUI 可视化页面
+"""Status Monitor v4.1.2 — 「当前状态 + 起点」注入 + 聊天侧白名单 + WebUI 可视化页面
 
 v4.1.0 新增（2026-10-16）：**聊天侧白名单**
 
@@ -47,7 +47,7 @@ from astrbot.api.star import Context, Star, register
 from astrbot.api.web import error_response, json_response, request
 
 PLUGIN_NAME = "astrbot_plugin_status_monitor"
-PLUGIN_VERSION = "4.1.1"
+PLUGIN_VERSION = "4.1.2"
 
 # 候选分档（数字越小越优先）
 #   · 熄屏 / 失联 / 锁定 → **不参与抢名额**，走短路独占（见 compose）

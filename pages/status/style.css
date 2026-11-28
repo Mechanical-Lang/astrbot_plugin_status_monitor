@@ -96,3 +96,17 @@ h1 { font-size: 20px; margin: 0; }
 .skip-row .c { color: var(--muted); font-size: 12px; flex: none; }
 
 details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+/* 白名单为空时的提示条（v4.1.2） */
+.banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  border-radius: 6px;
+  background: var(--chip);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.banner b { color: var(--red); }
+.hidden { display: none; }
