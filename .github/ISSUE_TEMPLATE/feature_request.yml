@@ -1,0 +1,36 @@
+name: 功能建议
+description: 想要新的采集项、新的注入规则或页面功能
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scene
+    attributes:
+      label: 你的场景
+      description: 什么情况下需要这个功能
+      placeholder: "两台机器都要报状态：一台游戏机、一台办公机"
+    validations:
+      required: true
+  - type: textarea
+    id: want
+    attributes:
+      label: 想要的效果
+      placeholder: "注入里显示两台机器的前台窗口，各一行"
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: 该由哪一侧实现
+      description: 采集端只报事实，判断都在插件侧；不确定就选"不确定"
+      options:
+        - 插件侧（推荐，改完重启即生效）
+        - 采集端（要重新编译分发）
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: 你现在的替代做法
+      description: 现在怎么绕过这个问题（可选）

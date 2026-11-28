@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先看故障排查
+    url: https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor#故障排查
+    about: 页面打不开、一直显示关机、白名单不生效等问题，README 里有答案

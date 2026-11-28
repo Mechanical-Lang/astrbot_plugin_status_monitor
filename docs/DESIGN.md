@@ -86,7 +86,7 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 
 ## 9. 已知限制
 
-1. **单文件**：`main.py` 目前约 800 行，全部逻辑在一个类里。拆分受加载方式约束——AstrBot 以 `data.plugins.<目录>.main` 的包路径导入，同目录模块可用相对导入；但 `tools/` 下的离线测试是按文件路径加载 `main.py` 的（顶层模块），相对导入会失败，需要 `try/except` 双路径导入或调整测试的 `sys.path`。拆分是下一步计划，不属于本版范围。
+1. **单文件**：`main.py` 目前约 820 行，全部逻辑在一个类里。拆分受加载方式约束——AstrBot 以 `data.plugins.<目录>.main` 的包路径导入，同目录模块可用相对导入；但 `tools/` 下的离线测试是按文件路径加载 `main.py` 的（顶层模块），相对导入会失败，需要 `try/except` 双路径导入或调整测试的 `sys.path`。**不以行数为硬指标**，拆分随下次功能改动分批做，见 §11。
 2. **没有持久化**：`_seen`、起点、`_last_inject_at` 都在内存里，重启即清空，重启后必然重新注入一次。
 3. **单采集端**：只支持一个 `game_pc_url`，多机需要改造成列表。
 4. **注入条数上限 3**：再多会挤占上下文，且信息价值递减。
@@ -97,3 +97,14 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 - 多采集端：把 `game_pc_url` 改成列表，`_snapshot` 变成 dict；`build_candidates` 合并多机结果。
 - 新档位：在 `TIER_*` 常量后追加，`build_candidates` 里给候选，`select` 不用改。
 - 新页面接口：`_register_web_apis` 里 `register(...)` 一行，处理函数照 `api_overview` 写。
+
+## 11. 结构变更记录
+
+改目录、拆文件、换装配方式，都在这里记一行。没记视为没改。
+
+| 日期 | 版本 | 改动 | 原因 | 影响文件 |
+| --- | --- | --- | --- | --- |
+| 2026-10-10 | 4.0.0 | 采集端换成 `tools/StatusSender/`，删除 v3 的游标增量协议；新增 `pages/status/` | 事件流水模型会残留已关闭窗口，改报"当前状态" | `tools/StatusSender/*`、`pages/status/*`、`main.py` |
+| 2026-10-14 | 4.0.2 | 状态机加"起点"与失联时间戳 | 注入要能说"自 HH:MM 起"，失联文案要说"5 分钟前关机" | `main.py` |
+| 2026-11-28 | 4.1.1 | 新增 `docs/`（DESIGN、api）；4 处裸 `except` 改日志；CI 增版本一致性；Release 附单文件 exe | 贡献者无从了解设计；异常静默吞掉难排障；用户装采集端要装 SDK | `docs/DESIGN.md`、`docs/api.md`、`main.py`、`.github/workflows/check.yml`、`README.md` |
+| 待办 | — | `core/` 拆分（`fetch`/`state`/`compose`/`whitelist`/`text`） | 现在 819 行单类，按职责分块更规整；**不以行数为硬指标**，随下次功能改动顺带迁，一次迁一个模块 | `main.py` → `core/*`、`tools/test_logic.py`（导入方式） |

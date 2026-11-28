@@ -1,0 +1,81 @@
+name: Bug 报告
+description: 状态监控 / 采集端出问题时报这个
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        报之前先看 README 的「故障排查」，一半的问题（一直显示关机、页面打不开、白名单不生效）那里有答案。
+        带日志的 issue 处理最快。
+  - type: dropdown
+    id: part
+    attributes:
+      label: 出问题的部分
+      options:
+        - AstrBot 插件（注入内容不对 / 不注入 / 报错）
+        - WebUI 页面（打不开 / 空白 / 保存失败）
+        - 采集端 StatusSender（托盘不出 / 端口不通 / 数据不动）
+        - 安装与升级
+    validations:
+      required: true
+  - type: input
+    id: plugin_version
+    attributes:
+      label: 插件版本
+      description: metadata.yaml 里的 version，或日志里 `Status Monitor vX.Y.Z loaded`
+      placeholder: "4.1.1"
+    validations:
+      required: true
+  - type: input
+    id: astrbot_version
+    attributes:
+      label: AstrBot 版本
+      placeholder: "4.29.4"
+    validations:
+      required: true
+  - type: input
+    id: sender_version
+    attributes:
+      label: 采集端版本（若相关）
+      description: 设置窗口标题或 exe 版本号
+      placeholder: "4.0.4"
+  - type: input
+    id: os
+    attributes:
+      label: 系统
+      placeholder: "Windows 11 23H2 / Windows 10 19045"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从哪一步开始不对，做到哪一步出问题
+      placeholder: |
+        1. 采集端启动，托盘有图标
+        2. 浏览器打开 http://192.168.1.10:5000/status 正常
+        3. 插件页面刷新 → 显示"关机"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望 vs 实际
+      placeholder: |
+        期望：显示游戏在前台，自 21:10 起
+        实际：一直显示关机
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: AstrBot 日志里带 `[StatusMonitor]` 的行；采集端有 `status_sender.log`
+      render: text
+  - type: textarea
+    id: statustest
+    attributes:
+      label: /statustest 输出（若插件侧问题）
+      description: 聊天里发 `/statustest`，把返回贴过来
+      render: text
