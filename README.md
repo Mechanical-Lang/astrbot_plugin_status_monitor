@@ -30,7 +30,11 @@ git clone https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor.git
 
 ## 运行前提
 
-1. **采集端要先跑起来**。`tools/StatusSender/` 是 .NET 9 桌面程序（目标框架 `net9.0-windows10.0.19041.0`，**Windows 10 19041+ / Windows 11**），用 Visual Studio 2026 或 `dotnet build -c Release` 编译后运行；它监听一个本地端口并输出 JSON 快照。插件不发请求给公网，只访问你配的内网地址。
+1. **采集端要先跑起来**。两种装法：
+   - **下载即用**：到 [Releases](https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor/releases) 下载 `StatusSender-v4.0.4-win-x64-selfcontained.exe`（单文件，自带 .NET 运行时，**不用装 SDK**），双击运行，托盘出现图标即开始监听。
+   - **自己编译**：源码在 `tools/StatusSender/`，`dotnet build -c Release` 或 `dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true`；用 Visual Studio 打开 `StatusSender_v4.csproj` 也可以。
+
+   采集端是 .NET 9 桌面程序（目标框架 `net9.0-windows10.0.19041.0`，**Windows 10 19041+ / Windows 11**），运行后监听一个本地端口并输出 JSON 快照。插件不发请求给公网，只访问你配的内网地址。
 2. **两台机器在同一内网**（同一路由器/同一网段），防火墙放行采集端端口。跨公网需要自己加隧道，本仓库不做这件事。
 3. AstrBot `>= 4.5.0`。
 4. 插件本身**无第三方 Python 依赖**（只用标准库 + AstrBot API）。

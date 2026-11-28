@@ -8,6 +8,7 @@
 - README 补「故障排查」「卸载」「贡献」三节，覆盖"页面打不开""一直显示关机""白名单不生效"等常见问题。
 - 拉取失败、身份字段读取失败、停止轮询失败等异常改为记录日志，不再静默吞掉（仅 debug 级别，不刷屏）。
 - CI 增加：`main.py` 的 `PLUGIN_VERSION` 必须与 `metadata.yaml` 的 `version` 一致。
+- Release 附带采集端单文件 exe（`StatusSender-v4.0.4-win-x64-selfcontained.exe`，自带运行时，下载即用），README 安装步骤同步更新。
 
 ## [4.1.0] - 2026-10-16
 
