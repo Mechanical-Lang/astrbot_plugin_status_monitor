@@ -2,6 +2,12 @@
 
 格式：`## [版本] - YYYY-MM-DD`，只记对外可见的行为变化。
 
+## [4.2.2] - 2026-12-03
+
+- 适配 AstrBot 4.30.0 左侧「扩展功能」入口标题：`metadata.yaml` 新增 `views` 声明（`status` → 「状态监控」+ 说明），列表与页面标题不再回落成目录名 `status`。
+- AstrBot 4.30 的 i18n 只读 `.astrbot-plugin/i18n/<locale>.json`，`metadata.yaml` 内旧写法 `i18n.pages` 已不生效，改为 `i18n.views` 保留英文标题 `Status Monitor`。
+- 行为不变：页面仍是 `pages/status/index.html`（4.30 在 `views/status/index.html` 缺失时自动回退），注入逻辑与接口均未改动。
+
 ## [4.2.1] - 2026-11-28
 
 - 无行为变化。发布内容为仓库工程面收口：`repo` 成为唯一编辑源（不再有独立源目录与 `repo.seed`）；仓库新增 `tools/scan_secrets.py`（本地与 CI 共用的敏感串规则）与离线测试；部署、同步、自检这类绑定本机目录的运维脚本留在项目本地，不进公开仓库。

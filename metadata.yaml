@@ -1,18 +1,25 @@
 name: "astrbot_plugin_status_monitor"
 display_name: "状态监控 Status Monitor"
 author: "Mechanical_Lang"
-version: "4.2.1"
+version: "4.2.2"
 desc: "从另一台电脑获取事实状态（前台窗口/全屏/媒体播放/开关机）并注入对话上下文；支持聊天侧白名单；带 WebUI 页面可实时查看并勾选要跳过的窗口。"
 repo: "https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor"
 astrbot_version: ">=4.5.0"
 
-# 页面标题（页面本体在 pages/status/index.html，AstrBot 自动扫描目录）
+# 4.30 起左侧「扩展功能」列表标题读 views 声明；旧写法 i18n.pages 不再参与列表标题
+views:
+  - name: status
+    title: "状态监控"
+    description: "实时查看前台窗口、全屏与媒体状态，并勾选要跳过的窗口"
+    target: plugin_page
+
+# 页面本体仍在 pages/status/index.html（views 入口缺失时自动回退 pages）
 i18n:
   zh-CN:
-    pages:
+    views:
       status:
         title: "状态监控"
   en-US:
-    pages:
+    views:
       status:
         title: "Status Monitor"
