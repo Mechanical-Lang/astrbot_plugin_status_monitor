@@ -14,12 +14,5 @@ views:
     target: plugin_page
 
 # 页面本体仍在 pages/status/index.html（views 入口缺失时自动回退 pages）
-i18n:
-  zh-CN:
-    views:
-      status:
-        title: "状态监控"
-  en-US:
-    views:
-      status:
-        title: "Status Monitor"
+# 注：4.30 的 i18n 只从 .astrbot-plugin/i18n/<locale>.json 读取，metadata 内
+#     写 i18n 块不会被加载，故不在此处声明；列表标题固定取上面的 views[].title。

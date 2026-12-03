@@ -115,6 +115,7 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 | 2026-11-28 | 4.2.0 | 流程收口：repo 改为**唯一编辑源**（旧 `plugin\status_monitor_v4` 源目录与 `repo.seed\` 归档后删除）；新增 `tools/check.ps1`（与 CI 同款五项自检）、`tools/sync.ps1`（线上↔repo 差异核对与回写）；`tools/deploy.ps1` 默认源改为 repo 根、显式文件清单部署 | 同一份代码存三份必然漂移；手工部署易漏文件与 `__pycache__` | `tools/check.ps1`（新增）、`tools/sync.ps1`（新增）、`tools/deploy.ps1`、`docs/DESIGN.md`、`README.md` |
 | 2026-11-28 | 4.2.0 | 流程收口：repo 改为**唯一编辑源**（旧 `plugin\status_monitor_v4` 源目录与 `repo.seed\` 归档后删除）；新增 `tools/check.ps1`（与 CI 同款五项自检）、`tools/sync.ps1`（线上↔repo 差异核对与回写）；`tools/deploy.ps1` 默认源改为 repo 根、显式文件清单部署 | 同一份代码存三份必然漂移；手工部署易漏文件与 `__pycache__` | `tools/check.ps1`（新增）、`tools/sync.ps1`（新增）、`tools/deploy.ps1`、`docs/DESIGN.md`、`README.md` |
 | 2026-11-28 | 4.2.1 | 运维脚本移出公开仓库：`check.ps1`/`deploy.ps1`/`sync.ps1`/`inject_preview.py` 迁到项目本地 `_运维\`；`tools\` 只保留采集端源码、离线测试、敏感串扫描 | 这些脚本绑定本机目录（AstrBot 安装路径、内部数据根），对使用者无用，还会把私人路径写进公开仓库 | `tools/*`（删 4）、`README.md`、`tools/scan_secrets.py`（本机目录改由环境变量注入） |
+| 2026-12-03 | 4.2.2 | 适配 AstrBot 4.30 左侧「扩展功能」入口：`metadata.yaml` 增 `views` 声明（`status`→「状态监控」+ 说明），列表/页面标题不再回落成目录名；删掉 metadata 内失效的 `i18n` 块（4.30 只读 `.astrbot-plugin/i18n/*.json`） | 4.30 的列表标题只认 `views[].title`，旧 `i18n.pages` 不参与；metadata 里的 i18n 不会被加载，留着只会误导维护者 | `metadata.yaml` |
 
 ## 12. 仓库工程面待办
 
@@ -122,7 +123,8 @@ v4 之前是事件队列 + 游标：每条窗口切换都进队列，逐条消�
 
 | 项 | 现状 | 影响 | 计划 |
 | --- | --- | --- | --- |
-| 线上运行版本落后 | 线上跑 4.1.0，仓库 4.2.0（缺页面提示条、文档与 `core/` 分层） | 线上页面不会提示白名单为空 | 下次重启 AstrBot 时替换，不单独为它重启 |
+| 线上运行版本落后 | 线上 4.2.2 与仓库一致（2026-12-03 已同步并重载） | — | 已完成 |
+| 英文标题 | 列表标题固定取 `views[].title`（中文）；仓库未提供 `.astrbot-plugin/i18n/en-US.json` | 英文界面显示中文标题 | 需要时补真实 i18n 文件，不影响功能 |
 | `main.py` 单文件 | ~~约 820 行、37 个方法~~ 4.2.0 已拆为装配层 + `core/`（约 290 行） | — | 已完成 |
 | 页面无截图 | 页面随 AstrBot 改版会变样 | 文档缺图 | 不放图（过期比没有更糟），README 给入口路径 |
 | 采集端 exe 体积 | 单文件自带运行时 132 MB | 下载慢 | 保留；README 同时给框架依赖的编译命令（约 25 MB，需装 .NET 9 运行时） |

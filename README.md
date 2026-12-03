@@ -51,7 +51,7 @@ git clone https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor.git
 ## 运行前提
 
 1. **采集端要先跑起来**。两种装法：
-   - **下载即用**：到 [Releases](https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor/releases) 下载 `StatusSender-v4.0.4-win-x64-selfcontained.exe`（单文件，自带 .NET 运行时，**不用装 SDK**），双击运行，托盘出现图标即开始监听。
+   - **下载即用**：到 [Releases](https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor/releases) 下载 `StatusSender-v4.0.4-win-x64-selfcontained.exe`（单文件，自带 .NET 运行时，**不用装 SDK**），双击运行，托盘出现图标即开始监听。该 exe 挂在 `v4.2.0`（采集端未随插件版本重发），v4.2.1/v4.2.2 的 Release 只有插件代码。
    - **自己编译**：完整源码就在本仓库 `tools/StatusSender/`（含它自己的 README、设置界面截图、`--stalltest` 自愈演练开关），不需要额外仓库。`dotnet build -c Release` 得到框架依赖版（约 25 MB，运行需装 .NET 9 桌面运行时）；要单文件自带运行时就用 `dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true`（约 132 MB）。用 Visual Studio 打开 `StatusSender_v4.csproj` 也可以。
 
    > 体积说明：Release 那个 132 MB 是"下载即用"的代价（打包了运行时）。机器上已有 .NET 9 的话，自己编 25 MB 的框架依赖版更省。
@@ -61,7 +61,7 @@ git clone https://github.com/Mechanical-Lang/astrbot_plugin_status_monitor.git
 3. AstrBot `>= 4.5.0`。
 4. 插件本身**无第三方 Python 依赖**（只用标准库 + AstrBot API）。
 
-> 版本说明：插件版本由 `metadata.yaml` 决定（当前 4.2.0）；采集端是独立程序，自带版本号（当前 4.0.4），两者可以分开升级，不必强行对齐。
+> 版本说明：插件版本由 `metadata.yaml` 决定（当前 4.2.2）；采集端是独立程序，自带版本号（当前 4.0.4），两者可以分开升级，不必强行对齐。
 
 采集端连不上时插件不会报错刷屏，会按 `offline_timeout` 判定失联并注入一条"关机"文案（时间戳钉在最后一次成功通信的时刻，所以说的是"5 分钟前关机"而不是"现在关机"）。
 
